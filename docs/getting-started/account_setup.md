@@ -51,9 +51,9 @@ continue to the next step.
 
 ## Step 3: Authenticate
 
-Generate a Programmatic Access Token (PAT) and configure your client connection.
-Follow the [authentication guide](authentication.md) to complete this step.
-You verify the connection after installing the client in the next step.
+Quick setup uses browser sign-in. If you plan to use a programmatic access
+token (PAT), [create a PAT](authentication.md#step-1-create-a-pat) and choose
+**Advanced setup** when you run `cortex-training login`.
 
 ### Grant access to other roles
 
@@ -82,8 +82,7 @@ Roles also need privileges on the database and schema you use, and
 
 ## Step 4: Install the Client and Example Dependencies
 
-Requires [uv](https://docs.astral.sh/uv/) (or `pip`) and Python 3.10 or later
-for the client, or 3.11 or later for the examples (tinker-cookbook needs it).
+Requires [uv](https://docs.astral.sh/uv/) (or `pip`) and Python 3.11 or later.
 
 Clone the repository and install:
 
@@ -102,6 +101,18 @@ raw API examples do not:
 ```bash
 uv pip install 'tinker-cookbook[math-rl] @ git+https://github.com/thinking-machines-lab/tinker-cookbook.git@nightly'
 ```
+
+Set up your connection and database:
+
+```bash
+cortex-training login
+```
+
+For a new profile, enter your account address and Snowflake user, then press
+Enter for **Quick setup**. Login opens your browser to sign in, checks the
+profile, and prints the settings it chose. If the database or schema is
+missing, login shows the `CREATE` statement and asks before running it. See
+the [authentication guide](authentication.md) for other ways to connect.
 
 Verify your connection and GPU capacity:
 
