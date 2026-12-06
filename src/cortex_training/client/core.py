@@ -2763,13 +2763,15 @@ def _bytes_as_uint8_tensor(data: bytes):
 
 
 def _encode_model_input(prompt: ModelInput, *, pack_tokens: bool) -> dict:
-    """One :class:`ModelInput` as the frame's ``{"chunks": [...]}`` prompt shape.
+    """Encode one `ModelInput` in the frame's `{"chunks": [...]}` prompt shape.
 
-    Each chunk becomes a dict with its ``type`` and fields, ``None`` fields
-    left out. Media bytes always go to the tensor section as 1-D ``uint8``: the
-    header is JSON, which would need base64 and a third more bytes. Token ids
-    follow the same rule as a plain pre-tokenized prompt (``int32`` tensors
-    unless tensor prompts are disabled).
+    Each chunk becomes a dict with its `type` and fields, `None` fields left out. Media bytes
+    always go to the tensor section as 1-D `uint8`: the header is JSON, which would need base64
+    and a third more bytes. Token ids follow the same rule as a plain pre-tokenized prompt
+    (`int32` tensors unless tensor prompts are disabled).
+
+    Returns:
+        The prompt as a `{"chunks": [...]}` dict.
     """
     chunks = []
     for chunk in prompt.chunks:
@@ -2784,11 +2786,14 @@ def _encode_model_input(prompt: ModelInput, *, pack_tokens: bool) -> dict:
 
 
 def _model_input_min_length(prompt: ModelInput) -> tuple[int, bool]:
-    """Positions ``prompt`` occupies, and whether that count is exact.
+    """Count the positions `prompt` occupies.
 
-    A media chunk without ``expected_tokens`` has no client-side length, so it
-    counts as zero and the result is only a lower bound. A lower bound can
-    still reject: if it already fills the window, the full prompt does too.
+    A media chunk without `expected_tokens` has no client-side length, so it counts as zero
+    and the result is only a lower bound. A lower bound can still reject: if it already fills
+    the window, the full prompt does too.
+
+    Returns:
+        The count, and whether it's exact.
     """
     total = 0
     exact = True
