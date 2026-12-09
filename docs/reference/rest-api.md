@@ -1507,13 +1507,13 @@ prompt = ModelInput(chunks=[
 request_id = client.generate(job_id, prompts=[prompt])
 ```
 
-This is experimental in the client: a `ModelInput` prompt raises `ValueError`
-before anything is sent unless `CORTEX_TRAINING_ENABLE_MEDIA_INPUT` is set to
-a truthy value. The client's length check counts text tokens plus each media
-chunk's `expected_tokens`; a media chunk without `expected_tokens` counts as
-zero, so the check is a lower bound. Because `generate` refuses
-`expected_tokens` today (below), a prompt the server accepts is checked on its
-text tokens alone.
+The client's length check counts text tokens plus each media chunk's
+`expected_tokens`; a media chunk without `expected_tokens` counts as zero, so
+the check is a lower bound. The client leaves `expected_tokens` out of the
+request, since the server refuses it on a media chunk (below) and expands each
+item itself, so a prompt built with it, as a renderer builds one, is sent as is.
+`generate_stream` sends a text-only `ModelInput` as its token ids and raises
+`ValueError` for one with media before anything is sent.
 
 When a chunked prompt is accepted:
 
@@ -1726,7 +1726,9 @@ in a single POST, and the encoded body must not exceed 60 MiB.
 
 This path refuses every chunked `{"chunks": [...]}` prompt, `encoded_text`-only
 included, with 400 `unsupported_prompt_shape`; send chunked prompts to
-`/generate` ([section 6.6](#chunked-modelinput-prompts)).
+`/generate` ([section 6.6](#chunked-modelinput-prompts)). The Python client's
+`generate_stream` never sends one: a text-only `ModelInput` goes as its token
+ids, and one with media raises `ValueError` before the request.
 
 **Breaking change.** `POST /{job_id}/generate-stream` no longer accepts a
 UTF-8 JSON body. There is no dual encoding and no negotiation — the frame is
@@ -4306,9 +4308,9 @@ These are current gaps, not supported API behavior:
    takes `encoded_text`, `image`, and `video` chunks (media only where the
    service has it turned on), and refuses asset pointers, `dmel`,
    `expected_tokens`, and video `fps`; `/generate-stream` refuses every
-   chunked prompt. The client's `ModelInput` prompt is experimental
-   (`CORTEX_TRAINING_ENABLE_MEDIA_INPUT`). See
-   [section 6.6](#chunked-modelinput-prompts).
+   chunked prompt. The Python client leaves `expected_tokens` out of the
+   request and sends a text-only `ModelInput` to `generate_stream` as token
+   ids. See [section 6.6](#chunked-modelinput-prompts).
 
 ## 16. Registered model versions
 
